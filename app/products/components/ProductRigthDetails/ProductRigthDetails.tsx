@@ -2,6 +2,7 @@ import { currency } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import React, { ViewTransition } from "react";
+import { ExpandableDescription } from "./ExpandableDescription";
 
 interface Props {
   product: {
@@ -57,11 +58,7 @@ export default function ProductRigthDetails({
         </h1>
       </ViewTransition>
 
-      {product.description && (
-        <p className="mt-5 max-w-lg text-pretty text-[15px] leading-relaxed text-muted-foreground line-clamp-4">
-          {product.description}
-        </p>
-      )}
+      {product.description && <ExpandableDescription text={product.description} />}
 
       <div className="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <strong className="text-[2.5rem] font-medium leading-none tabular-nums tracking-[-0.04em]">

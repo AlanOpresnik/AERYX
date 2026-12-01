@@ -278,7 +278,7 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
                       Procesando...
                     </>
                   ) : (
-                    "Finalizar compra en Tiendanube"
+                    "Finalizar compra"
                   )}
                 </button>
               </div>

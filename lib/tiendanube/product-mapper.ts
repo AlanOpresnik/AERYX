@@ -45,9 +45,46 @@ export interface Product {
   pairsWith: string[];
 }
 
+// Caracteres que el editor de Tiendanube guarda codificados (&ntilde;, &nbsp;, &reg;…)
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú',
+  Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú',
+  ntilde: 'ñ', Ntilde: 'Ñ', uuml: 'ü', Uuml: 'Ü', iexcl: '¡', iquest: '¿',
+  reg: '®', copy: '©', trade: '™', deg: '°', middot: '·', times: '×', bull: '•', euro: '€',
+  mdash: '—', ndash: '–', hellip: '…', laquo: '«', raquo: '»',
+  ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’',
+};
+
+export function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
+    if (code[0] === '#') {
+      const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : match;
+    }
+    return NAMED_ENTITIES[code] ?? match;
+  });
+}
+
+/**
+ * HTML del editor de Tiendanube → texto plano.
+ * Cada párrafo o salto queda en su propia línea (así funcionan los bloques
+ * ---SPECS---, ---FEATURES--- y ---SETUP---) y los caracteres se decodifican.
+ */
 const stripHtml = (html: string) => {
   if (!html) return '';
-  return html.replace(/<[^>]*>?/gm, '').trim();
+  const text = decodeEntities(
+    html
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<[^>]*>?/gm, ''),
+  );
+  return text
+    .split('\n')
+    .map((line) => line.replace(/ /g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 };
 
 export function getI18nValue(field: TiendanubeI18nField | undefined, lang = 'es'): string {
@@ -154,7 +191,7 @@ export function mapVariant(variant: TiendanubeVariant): ProductVariant {
 }
 
 export function mapProduct(product: TiendanubeProduct): Product {
-  const name = getI18nValue(product.name);
+  const name = decodeEntities(getI18nValue(product.name));
   const slug = getI18nValue(product.handle) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   const descriptionRaw = getI18nValue(product.description);
   

@@ -1,8 +1,10 @@
+"use client";
+
 import { Product } from "@/lib/interface/ProductInterface";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import React, { ViewTransition } from "react";
+import React, { useState, ViewTransition } from "react";
 
 interface Props {
   selectedImage: number;
@@ -21,13 +23,21 @@ export default function ImagesProductDetails({
   const total = images.length;
   const current = images[selectedImage] ?? images[0];
 
+  // Forma real de cada foto (ancho / alto): el recuadro la copia para no recortarla
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const ratio = ratios[current] ?? 1;
+
   const go = (dir: 1 | -1) =>
     setSelectedImage((selectedImage + dir + total) % total);
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-4 md:px-6 md:pt-6 lg:h-[calc(100svh-5rem)] lg:max-h-[52rem] lg:py-6 lg:pl-[6vw] lg:pr-0">
-      <div className="group relative flex-1 overflow-hidden rounded-2xl bg-card ring-1 ring-border">
-        <div className="relative aspect-square lg:aspect-auto lg:h-full">
+    <div className="flex flex-col gap-3 px-4 pt-4 md:px-6 md:pt-6 lg:py-6 lg:pl-[6vw] lg:pr-0">
+      <div className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-border">
+        {/* Toma la proporción de la foto; con un tope de alto, la foto entra entera (contain) */}
+        <div
+          className="relative max-h-[78svh] w-full transition-[aspect-ratio] duration-300 ease-out"
+          style={{ aspectRatio: ratio }}
+        >
           <ViewTransition name={`product-image-${product._id}`}>
             <Image
               key={current}
@@ -36,7 +46,11 @@ export default function ImagesProductDetails({
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 55vw"
-              className="animate-in fade-in object-cover duration-500"
+              className="animate-in fade-in object-contain duration-500"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                if (w && h) setRatios((r) => (r[current] ? r : { ...r, [current]: w / h }));
+              }}
             />
           </ViewTransition>
         </div>
