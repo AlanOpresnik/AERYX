@@ -85,7 +85,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
       <p className="mt-8 text-sm text-muted-foreground">
         Mostramos los pedidos hechos con <span className="text-foreground">tu mail de esta cuenta</span>. ¿Falta alguno?{" "}
-        <a href="mailto:hola@aeryx.gg" className="underline underline-offset-4 hover:text-foreground">
+        <a href="mailto:aeryxinfo@gmail.com" className="underline underline-offset-4 hover:text-foreground">
           Escribinos
         </a>
         .

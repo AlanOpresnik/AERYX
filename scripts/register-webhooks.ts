@@ -43,7 +43,7 @@ const EVENTS = [
 const headers = {
   Authorization: `Bearer ${ACCESS_TOKEN}`,
   "Content-Type": "application/json",
-  "User-Agent": "AERYX (info@aeryx.com.ar)",
+  "User-Agent": "AERYX (aeryxinfo@gmail.com)",
 };
 
 async function listExistingWebhooks() {

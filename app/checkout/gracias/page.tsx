@@ -247,7 +247,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
             <Link href="/catalog" className="press inline-flex h-11 items-center gap-2 rounded-full border border-border px-5">
               Seguir comprando
             </Link>
-            <a href={`mailto:hola@aeryx.gg?subject=${encodeURIComponent(`Consulta por el pedido #${order.number}`)}`} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            <a href={`mailto:aeryxinfo@gmail.com?subject=${encodeURIComponent(`Consulta por el pedido #${order.number}`)}`} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
               ¿Alguna duda? Escribinos
             </a>
           </div>

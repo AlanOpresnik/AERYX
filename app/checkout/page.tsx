@@ -244,7 +244,7 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
                         type="email" 
                         id="email"
                         required
-                        placeholder="alan@aeryx.com"
+                        placeholder="tu@email.com"
                         value={guestEmail}
                         onChange={(e) => setGuestEmail(e.target.value)}
                         className="border border-black/15 bg-white p-3 text-sm outline-none transition focus:border-black focus:ring-1 focus:ring-black"

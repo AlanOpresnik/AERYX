@@ -208,7 +208,7 @@ export function OrderCard({
             </p>
           )}
           <Link
-            href={`mailto:hola@aeryx.gg?subject=${encodeURIComponent(`Consulta por el pedido #${order.number}`)}`}
+            href={`mailto:aeryxinfo@gmail.com?subject=${encodeURIComponent(`Consulta por el pedido #${order.number}`)}`}
             className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             ¿Algún problema con este pedido?

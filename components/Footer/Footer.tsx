@@ -25,8 +25,8 @@ export function Footer() {
         </nav>
         <nav aria-label="Ayuda" className="flex flex-col gap-3">
           <span className="text-sm font-medium">Ayuda</span>
-          <a href="mailto:hola@aeryx.gg" className={linkClass}>
-            hola@aeryx.gg
+          <a href="mailto:aeryxinfo@gmail.com" className={linkClass}>
+            aeryxinfo@gmail.com
           </a>
           <Link href="/profile/pedidos" className={linkClass}>
             Mis pedidos

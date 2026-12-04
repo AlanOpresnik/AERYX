@@ -31,7 +31,7 @@ class TiendanubeClient {
     const url = new URL(`${this.baseUrl}${endpoint}`);
     const headers = {
       Authentication: `bearer ${ACCESS_TOKEN}`,
-      "User-Agent": "AERYX (info@aeryx.com.ar)",
+      "User-Agent": "AERYX (aeryxinfo@gmail.com)",
       "Content-Type": "application/json",
       ...(options?.headers || {}),
     };
