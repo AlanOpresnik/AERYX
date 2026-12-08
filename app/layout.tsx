@@ -68,6 +68,7 @@ export default async function RootLayout({
             </ClerkProvider>
           </CartProvider>
         </ViewTransition>
+        <Analytics />
       </body>
     </html>
   );
