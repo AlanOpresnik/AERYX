@@ -304,3 +304,14 @@ textarea {
   .thanks-check circle, .thanks-check path { animation: none; stroke-dashoffset: 0; }
   .thanks-enter > :not(svg), .thanks-gift { animation: auth-fade 300ms ease both; }
 }
+
+/* Botón de WhatsApp: entra una vez, suave, después de que cargó la página */
+.whatsapp-fab {
+  animation: whatsapp-fab-in 400ms cubic-bezier(0.23, 1, 0.32, 1) 600ms both;
+}
+@keyframes whatsapp-fab-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-fab { animation: none; }
+}

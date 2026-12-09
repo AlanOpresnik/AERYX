@@ -11,6 +11,7 @@ import { getPublicAnnouncements } from "@/lib/announcements";
 import { getPresaleConfig } from "@/lib/presale-config";
 import { PresaleProvider } from "@/components/Presale/PresaleContext";
 import { PendingOrderToast } from "@/components/Presale/PendingOrderToast";
+import { WhatsAppButton } from "@/components/WhatsAppButton/WhatsAppButton";
 import { CartProvider } from "./context/cartContext";
 import { ClerkProvider } from "@clerk/nextjs";
 import { clerkAppearance, clerkLocalization } from "@/lib/clerk-appearance";
@@ -62,6 +63,7 @@ export default async function RootLayout({
                 <SiteHeader />
               </div>
               {children}
+              <WhatsAppButton />
               <PendingOrderToast />
               </PresaleProvider>
               </AnnouncementsProvider>
