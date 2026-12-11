@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { tiendanube } from "@/lib/tiendanube/client";
 import { buildOrderProducts } from "@/lib/presale-server";
 import { PRESALE_GIFT } from "@/lib/presale";
+import { COUPON_NOTE_PREFIX, evaluateCoupon, normalizeCode } from "@/lib/coupons";
 
 export const dynamic = "force-dynamic";
 
@@ -37,10 +38,31 @@ export async function POST(req: Request) {
       );
     }
 
+    // Cupón: se vuelve a validar acá con el mail y los precios reales
+    let couponFields: { discount?: string; discount_type?: "absolute"; note?: string } = {};
+    let couponApplied: { code: string; discount: number } | null = null;
+    if (normalizeCode(body?.couponCode)) {
+      const coupon = await evaluateCoupon(
+        body.couponCode,
+        products.filter((p) => p.variant_id !== PRESALE_GIFT.variantId).map((p) => ({ variantId: p.variant_id, quantity: p.quantity })),
+        contactEmail,
+      );
+      if (!coupon.ok) {
+        return NextResponse.json({ success: false, couponError: true, message: coupon.message }, { status: 409 });
+      }
+      couponApplied = { code: coupon.code, discount: coupon.discount };
+      couponFields = {
+        discount: coupon.discount.toFixed(2),
+        discount_type: "absolute",
+        note: `${COUPON_NOTE_PREFIX} ${coupon.code}`,
+      };
+    }
+
     const contact = {
       contact_email: contactEmail,
       contact_name: String(body?.contactName ?? "").trim().slice(0, 60) || undefined,
       contact_lastname: String(body?.contactLastname ?? "").trim().slice(0, 60) || undefined,
+      ...couponFields,
     };
 
     try {
@@ -52,6 +74,7 @@ export async function POST(req: Request) {
         orderId: order.id,
         orderToken: order.token,
         giftIncluded: gift?.quantity ?? 0,
+        coupon: couponApplied,
       });
     } catch (error) {
       // Si falla con el regalo (por ejemplo, se acabaron justo), se reintenta sin él
@@ -67,6 +90,7 @@ export async function POST(req: Request) {
           orderToken: order.token,
           giftIncluded: 0,
           giftUnavailable: true,
+          coupon: couponApplied,
         });
       }
       throw error;

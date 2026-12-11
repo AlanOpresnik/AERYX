@@ -11,6 +11,7 @@ import {
   Menu,
   Package,
   Store,
+  TicketPercent,
   Users,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const NAV = [
   { href: "/admin/clientes", label: "Clientes", icon: Users },
   { href: "/admin/preventa", label: "Preventa", icon: Gift },
   { href: "/admin/anuncios", label: "Anuncios", icon: Megaphone },
+  { href: "/admin/cupones", label: "Cupones", icon: TicketPercent },
 ];
 
 interface Props {

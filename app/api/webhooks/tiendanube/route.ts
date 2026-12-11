@@ -1,10 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import crypto from "crypto";
 import {
   revalidateProducts,
   revalidateOrders,
   revalidateCategories,
 } from "@/lib/tiendanube/cache";
+import { tiendanube } from "@/lib/tiendanube/client";
+import { couponFromNote, recordCouponUse } from "@/lib/coupons";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +56,22 @@ export async function POST(request: NextRequest) {
     } else if (event?.startsWith("order/")) {
       revalidateOrders();
       console.log("[Webhook] Revalidated orders cache");
+      // Pedido pagado con cupón de la web: suma un uso (después de responder, Tiendanube espera < 3 s)
+      if (event === "order/paid" && payload.id) {
+        after(async () => {
+          try {
+            const order = (await tiendanube.getOrderById(Number(payload.id))) as unknown as {
+              id: number;
+              owner_note?: string | null;
+              note?: string | null;
+            };
+            const code = couponFromNote(order.owner_note) ?? couponFromNote(order.note);
+            if (code) await recordCouponUse(code, order.id);
+          } catch (error) {
+            console.error("[Webhook] No se pudo contar el uso del cupón:", error);
+          }
+        });
+      }
     } else if (event?.startsWith("category/")) {
       revalidateCategories();
       console.log("[Webhook] Revalidated categories cache");

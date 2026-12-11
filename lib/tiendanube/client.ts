@@ -2,6 +2,8 @@ import "server-only";
 import {
   TiendanubeProduct,
   TiendanubeCategory,
+  TiendanubeCoupon,
+  TiendanubeCouponInput,
   TiendanubeDraftOrder,
   TiendanubeDraftOrderProduct,
   TiendanubeOrder,
@@ -201,6 +203,10 @@ class TiendanubeClient {
     contact_email?: string;
     contact_name?: string;
     contact_lastname?: string;
+    /** Descuento manual: lo usamos para aplicar los cupones de la web */
+    discount?: string;
+    discount_type?: "absolute" | "percentage";
+    note?: string;
   }): Promise<TiendanubeDraftOrder> {
     return this.request<TiendanubeDraftOrder>("/draft_orders", {
       method: "POST",
@@ -287,6 +293,50 @@ class TiendanubeClient {
     return this.request<TiendanubeOrder>(`/orders/${id}`, {
       next: { revalidate: 0 },
     });
+  }
+
+  // ---- Cupones ----
+
+  public async getCoupons(): Promise<TiendanubeCoupon[]> {
+    const all: TiendanubeCoupon[] = [];
+    for (let page = 1; page <= 10; page++) {
+      const batch = await this.request<TiendanubeCoupon[]>(`/coupons?per_page=200&page=${page}`, { cache: "no-store" }).catch(
+        (error: unknown) => {
+          // Pasada la última página Tiendanube responde 404
+          if (page > 1 && error instanceof Error && error.message.includes("404")) return [];
+          throw error;
+        },
+      );
+      all.push(...batch);
+      if (batch.length < 200) break;
+    }
+    // Tiendanube crea un cupón interno por cada pedido con descuento: no son del dueño
+    return all.filter((c) => !c.is_deleted && !c.code.startsWith("DRAFT-ORDER-"));
+  }
+
+  /** Busca un cupón por código, sin importar mayúsculas. */
+  public async findCoupon(code: string): Promise<TiendanubeCoupon | null> {
+    const wanted = code.trim().toUpperCase();
+    if (!wanted) return null;
+    const list = await this.request<TiendanubeCoupon[]>(`/coupons?q=${encodeURIComponent(wanted)}&per_page=50`, {
+      cache: "no-store",
+    }).catch((error: unknown) => {
+      if (error instanceof Error && error.message.includes("404")) return [] as TiendanubeCoupon[];
+      throw error;
+    });
+    return list.find((c) => c.code.toUpperCase() === wanted && !c.is_deleted) ?? null;
+  }
+
+  public async createCoupon(data: TiendanubeCouponInput): Promise<TiendanubeCoupon> {
+    return this.request<TiendanubeCoupon>("/coupons", { method: "POST", body: JSON.stringify(data), cache: "no-store" });
+  }
+
+  public async updateCoupon(id: number, data: Partial<TiendanubeCouponInput>): Promise<TiendanubeCoupon> {
+    return this.request<TiendanubeCoupon>(`/coupons/${id}`, { method: "PUT", body: JSON.stringify(data), cache: "no-store" });
+  }
+
+  public async deleteCoupon(id: number): Promise<void> {
+    await this.request(`/coupons/${id}`, { method: "DELETE", cache: "no-store" });
   }
 }
 

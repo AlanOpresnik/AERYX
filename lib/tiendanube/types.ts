@@ -189,3 +189,37 @@ export interface TiendanubeOrderFull extends TiendanubeOrder {
   products: (TiendanubeOrderProduct & { variant_values?: string[] })[];
   shipping_address: TiendanubeShippingAddress & { name?: string; province?: string; floor?: string };
 }
+
+/** Cupón de Tiendanube (Marketing → Cupones). */
+export interface TiendanubeCoupon {
+  id: number;
+  code: string;
+  type: "percentage" | "absolute" | "shipping";
+  value: string | number | null;
+  valid: boolean;
+  used: number | null;
+  max_uses: number | null;
+  includes_shipping: boolean;
+  start_date: string | null;
+  end_date: string | null;
+  min_price: string | number | null;
+  categories: { id: number }[] | null;
+  products: { id: number }[] | null;
+  first_consumer_purchase: boolean;
+  max_uses_per_client: number | null;
+  is_deleted?: boolean;
+  combines_with_other_discounts: boolean;
+  max_discount_amount: string | number | null;
+}
+
+export interface TiendanubeCouponInput {
+  code: string;
+  type: "percentage" | "absolute";
+  value: string;
+  valid?: boolean;
+  max_uses?: number | null;
+  min_price?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  first_consumer_purchase?: boolean;
+}

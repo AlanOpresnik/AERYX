@@ -315,3 +315,16 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-fab { animation: none; }
 }
+
+/* Cupón: el campo y el cupón aplicado aparecen sin saltar */
+.coupon-open,
+.coupon-applied,
+.coupon-discount {
+  animation: coupon-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes coupon-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coupon-open, .coupon-applied, .coupon-discount { animation: none; }
+}

@@ -11,6 +11,7 @@ import CartError from "./components/CartError";
 import AsideProducts from "./components/AsideProducts/AsideProducts";
 import { GiftLine, GiftSavings, useCartGift } from "@/components/Presale/GiftLine";
 import { rememberPendingOrder } from "@/lib/pending-order";
+import { CouponField, type AppliedCoupon } from "./components/CouponField";
 
 export default function Checkout({ onBack }: { onBack: () => void }) {
   const {
@@ -29,6 +30,7 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
   const [guestEmail, setGuestEmail] = useState("");
   const [guestName, setGuestName] = useState("");
   const [guestLastName, setGuestLastName] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -91,6 +93,9 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
   const gift = useCartGift(items);
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal - discount;
+  const lines = items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }));
 
   const handleCheckout = async () => {
     if (!guestEmail || !guestName || !guestLastName) {
@@ -106,6 +111,7 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
         contactEmail: guestEmail,
         contactName: guestName,
         contactLastname: guestLastName,
+        couponCode: coupon?.code,
       };
 
       const response = await fetch('/api/tiendanube/checkout', {
@@ -116,6 +122,13 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
 
       const data = await response.json();
       
+      if (data.couponError) {
+        // El cupón dejó de valer (venció, se agotó o es solo para la primera compra)
+        setCoupon(null);
+        alert(`${data.message} Revisá el total y volvé a intentar.`);
+        setIsCreatingCheckout(false);
+        return;
+      }
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Error al crear el checkout');
       }
@@ -253,10 +266,27 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
                   </div>
                 
                 <div className="pt-4 mt-4 border-t border-black/10">
+                  <CouponField items={lines} email={guestEmail} coupon={coupon} onChange={setCoupon} />
+                </div>
+
+                <div className="space-y-2 pt-4 border-t border-black/10">
+                  {coupon && (
+                    <>
+                      <div className="flex items-center justify-between text-sm text-black/60">
+                        <span>Subtotal</span>
+                        <span className="tabular-nums">${subtotal.toLocaleString("es-AR")}</span>
+                      </div>
+                      <div className="coupon-discount flex items-center justify-between text-sm text-emerald-800">
+                        <span>Descuento · {coupon.code}</span>
+                        <span className="tabular-nums">−${discount.toLocaleString("es-AR", { maximumFractionDigits: 2 })}</span>
+                      </div>
+                    </>
+                  )}
                   <div className="flex items-center justify-between font-medium text-lg">
-                    <span className="text-[12px] font-bold uppercase tracking-[0.1em]">Subtotal</span>
-                    <span className="text-xl">${subtotal.toLocaleString("es-AR")}</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.1em]">{coupon ? "Total" : "Subtotal"}</span>
+                    <span className="text-xl tabular-nums">${total.toLocaleString("es-AR", { maximumFractionDigits: 2 })}</span>
                   </div>
+                  <p className="text-xs text-black/45">El envío se calcula en el paso de pago.</p>
                 </div>
                 
                 <button
